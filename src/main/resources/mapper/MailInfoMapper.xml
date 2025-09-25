@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTO MaPPER 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kopo.poly.mapper.IMailInfoMapper">
+
+    <select id="getMailInfoList" resultType="MailInfoDTO">
+        SELECT MAIL_SEQ, TITLE, TO_MAIL,
+               TO_CHAR(SEND_DT, 'YYYY-MM-DD') AS SEND_DT
+        FROM MAIL_INFO
+        ORDER BY SEND_DT DESC
+    </select>
+
+    <insert id="insertMailInfo" parameterType="MailInfoDTO">
+        INSERT INTO MAIL_INFO
+        (
+            MAIL_SEQ, TITLE, CONTENTS, TO_MAIL, SEND_DT
+        )
+        VALUES(
+                      (SELECT NVL(MAX(A.MAIL_SEQ),0)+1 FROM MAIL_INFO A),
+                      #{title}, #{contents}, #{toMail}, NOW()
+              )
+    </insert>
+
+    <select id="getMailInfo" resultType="MailInfoDTO">
+        SELECT MAIL_SEQ, TITLE, TO_MAIL,
+               CONTENTS, DATE_FORMAT(SEND_DT, '%Y-%m-%d') AS SEND_DT
+        FROM MAIL_INFO
+        WHERE MAIL_SEQ = #{mailSeq}
+    </select>
+    
+
+    <delete id="deleteMailInfo" parameterType="MailInfoDTO">
+        DELETE FROM MAIL_INFO
+        WHERE MAIL_SEQ = #{mailSeq}
+
+    </delete>
+
+</mapper>
